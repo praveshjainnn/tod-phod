@@ -318,12 +318,28 @@ let keys={}
 function turbo(){if(!cd){say([6,5,7]);boost=1.25;cd=5;tone(230)}}
 $('boost').onclick=()=>{unlock();turbo()}
 function paused(){return !!document.querySelector('dialog[open]')||document.hidden}
-window.onkeydown=e=>{
-if(paused())return
-let k=({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s'})[e.key]||e.key.toLowerCase()
-if('wasd '.includes(k)){e.preventDefault();unlock();keys[k]=true;if(k===' ')turbo()}}
-window.onkeyup=e=>keys[({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s'})[e.key]||e.key.toLowerCase()]=false
-window.onblur=()=>keys={}
+const bindings={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s',Space:' '}
+const held=new Map()
+function keyboard(e){
+ const id=e.code||e.key
+ const k=held.get(id)||bindings[e.code]||bindings[e.key]||e.key.toLowerCase()
+ if(!['w','a','s','d',' '].includes(k))return
+ if(e.type==='keyup'){
+   held.delete(id)
+   keys[k]=Array.from(held.values()).includes(k)
+   return
+ }
+ if(paused()||e.ctrlKey||e.metaKey||e.altKey)return
+ e.preventDefault()
+ keys[k]=true
+ held.set(id,k)
+ if(!e.repeat){unlock();if(k===' ')turbo()}
+}
+window.addEventListener('keydown',keyboard,true)
+window.addEventListener('keyup',keyboard,true)
+function clearInput(){held.clear();keys={}}
+window.addEventListener('blur',clearInput)
+document.addEventListener('visibilitychange',clearInput)
 for(let b of document.querySelectorAll('[data-key]')){
 b.onpointerdown=e=>{unlock();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true}
 b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys[b.dataset.key]=false}
@@ -387,7 +403,7 @@ function tick(t){
 requestAnimationFrame(tick)
 let dt=Math.min(.12,(t-last)/1000);last=t
 if(!paused()){while(dt>.016){drive(.016);dt-=.016;if(paused())break}if(!paused())drive(dt)}
-else keys={}
+else clearInput()
 if(vol){vol.gain.value=state.sound&&!paused()?Math.abs(speed)*.008:0;motor.frequency.value=48+Math.abs(speed)*5}
 focus();cam.position.x+=shake*(R()-.5)
 renderer.render(scene,cam)}
