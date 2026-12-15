@@ -10,4 +10,4 @@ Serve this folder as a static site. The self-contained index.html requires WebGL
 
 ## Credits
 
-Three.js and Anton are bundled with their license notices in index.html. The Audio panel links to the original Lingua Libre recordings by QueerEcofeminist and AryamanA on Wikimedia Commons. The edited Hindi audio clips are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Three.js and Anton are bundled with their license notices in index.html. The eight edited meme clips come from Myinstants. Distribution and commercial rights have not been verified.
